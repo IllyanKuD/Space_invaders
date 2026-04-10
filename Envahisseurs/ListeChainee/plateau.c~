@@ -1,0 +1,3 @@
+int main(){
+    int **tab = malloc(50 * sizeof(int *));
+}

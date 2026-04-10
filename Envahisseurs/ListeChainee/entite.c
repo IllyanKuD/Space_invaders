@@ -1,7 +1,7 @@
 typedef struct Entite{
   int coordonnes_x ;
   int coordonnes_y;
-  char lutin[10];
+  char lut[10];
 
 }Entite;
 

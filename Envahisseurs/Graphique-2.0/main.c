@@ -4,7 +4,7 @@
 
 int main(int argc, char *argv[]) {
     // 1. Initialisation
-    if (!creerSurface(800, 600, "Apparition / Disparition")) {
+    if (!creerSurface(800, 600, "test1")) {
         return 1;
     }
 

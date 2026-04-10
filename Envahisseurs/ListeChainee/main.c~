@@ -1,0 +1,81 @@
+    // Création fenêtre
+    if (!creerSurface(800, 600, "Monstres")) {
+        return 1;
+    }
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+#include "plateau.h"
+#include "monstre.h"
+#include "libgraph.h"
+
+#define NB_MONSTRES 10
+
+int main() {
+    // Init random
+    srand(time(NULL));
+
+    // Création fenêtre
+    if (!creerSurface(800, 600, "Monstres")) {
+        return 1;
+    }
+
+    // Création plateau
+    int **plateau = alloc_tab();
+    if (!plateau) return 1;
+
+    init(plateau);
+
+    // Tableau d'entités
+    Entite monstres[NB_MONSTRES];
+
+    // Initialisation des monstres
+    for (int i = 0; i < NB_MONSTRES; i++) {
+        monstres[i].coordonnes_x = rand() % 700;
+        monstres[i].coordonnes_y = rand() % 500;
+
+        int type = rand() % 4;
+
+        if (type == 0) {
+            sprintf(monstres[i].lut, "1");
+        } else if (type == 1) {
+            sprintf(monstres[i].lut, "2");
+        } else if (type == 2) {
+            sprintf(monstres[i].lut, "3");
+        } else {
+            sprintf(monstres[i].lut, "ovni");
+        }
+    }
+
+    evenement evt;
+    char touche;
+    int running = 1;
+
+    // Boucle principale
+    while (running) {
+        effacerSurface();
+
+        // Affichage des monstres
+        for (int i = 0; i < NB_MONSTRES; i++) {
+            afficherEntite(monstres[i]);
+        }
+
+        majSurface();
+
+        pauseIHM(100);
+
+        // Gestion événements
+        lireEvenement(&evt, &touche);
+        if (evt == quitter || (evt == touchePresse && touche == 'q')) {
+            running = 0;
+        }
+    }
+
+    // Nettoyage
+    free_tab(plateau);
+    nettoyerLutins();
+    fermerSurface();
+
+    return 0;
+}
