@@ -32,11 +32,10 @@ void genererMonstres(Entite *monstres, int nb) {
         monstres[i].ligne = ligne;
         monstres[i].colonne = col;
 
-        int type = rand() % 4;
+        int type = rand() % 3;
 
         if (type == 0) strcpy(monstres[i].lut, "1");
         else if (type == 1) strcpy(monstres[i].lut, "2");
-        else if (type == 2) strcpy(monstres[i].lut, "3");
-        else strcpy(monstres[i].lut, "ovni");
+        else strcpy(monstres[i].lut, "3");
     }
 }

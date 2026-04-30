@@ -16,6 +16,7 @@ SRCS = main.c \
        plateau.c \
        monstre.c \
        generation_monstre.c \
+       bombe.c \
        $(GRAPH_DIR)/libgraph.c
 
 # =========================

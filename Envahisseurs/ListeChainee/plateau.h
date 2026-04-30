@@ -1,7 +1,7 @@
 #ifndef PLATEAU_H
 #define PLATEAU_H
 
-#define SIZE 10  // taille globale du plateau
+#define SIZE 20  // taille globale du plateau
 
 // Allocation du tableau
 int **alloc_tab(void);

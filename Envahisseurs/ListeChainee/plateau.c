@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define SIZE 10  // variable globale pour la taille du plateau
+#define SIZE 20  // variable globale pour la taille du plateau
 
 // Allocation
 int **alloc_tab() {
