@@ -1,6 +1,0 @@
-06/05 8h :
-Répertoire OK
-Pas de sous répertoire !
-Des binaires dans l'archive !
-Makefile OK, compilation avec 2 avertissements
-Un programme ATmega328p assez complet, problèmes avec le protocole série (y compris un décalage à droite du mauvais nb de bits)
