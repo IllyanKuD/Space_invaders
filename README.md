@@ -1,93 +1,83 @@
-# TPI_KUDERSKI
+#  TPI Manette USB - Documentation Complète
+
+Ce projet permet de transformer un Arduino Uno R3 et un Joystick Shield en une véritable manette de jeu USB, incluant un retour visuel (LED) commandable depuis le PC.
 
 
+---
 
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.univ-lille.fr/illyan.kuderski.etu/tpi_kuderski.git
-git branch -M main
-git push -uf origin main
+## ⚙️ Prérequis (Linux)
+Installez la chaîne de compilation AVR, les outils de flashage et les bibliothèques nécessaires sur votre machine de TP :
+```bash
+sudo apt update
+sudo apt install avr-gcc avr-libc avrdude dfu-programmer libusb-1.0-0-dev joystick
 ```
 
-## Integrate with your tools
+---
 
-* [Set up project integrations](https://gitlab.univ-lille.fr/illyan.kuderski.etu/tpi_kuderski/-/settings/integrations)
+##  Étape 1 : Flasher l'ATmega328p
+*Important : Cette étape doit être effectuée pendant que l'Arduino est encore reconnu comme un port série normal (`/dev/ttyACM0`).*
 
-## Collaborate with your team
+1. Ouvrez un terminal dans le dossier contenant le code de l'ATmega328p (`main.c` et le `Makefile`).
+2. Compilez et téléversez le code :
+```bash
+make
+make flash
+```
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+---
 
-## Test and Deploy
+##  Étape 2 : Flasher l'ATmega16u2 (Interface LUFA)
+C'est ici que le firmware d'origine est remplacé pour transformer l'Arduino en périphérique USB Composite (Manette + Contrôle LED).
 
-Use the built-in continuous integration in GitLab.
+1. **Passez en mode DFU :** Court-circuitez brièvement les broches **RESET et GND** du connecteur ICSP (celui le plus proche du port USB).
+2. Ouvrez un terminal dans le dossier de votre projet LUFA (`Manette`).
+3. Exécutez la séquence de flashage suivante :
+```bash
+make
+sudo dfu-programmer atmega16u2 erase
+sudo dfu-programmer atmega16u2 flash Manette.hex
+sudo dfu-programmer atmega16u2 reset
+```
+4. **Débranchez et rebranchez** le câble USB.
+   *(L'Arduino est maintenant une manette ! Vous pouvez le vérifier en tapant `lsusb`, l'ID `03eb:2044` doit apparaître).*
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+---
 
-***
+##  Étape 3 : Tester la Manette (Joystick & Boutons)
+Le système Linux reconnaît désormais la manette nativement. Pour tester les axes et les boutons en direct :
+```bash
+jstest /dev/input/js0
+```
 
-# Editing this README
+---
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+##  Étape 4 : Tester la LED (libusb)
+Le PC doit pouvoir envoyer des commandes à la manette pour allumer la LED intégrée sur la broche PB5.
 
-## Suggestions for a good README
+1. Ouvrez un terminal dans le dossier contenant le code PC (`main_pc.c`).
+2. Compilez le programme en liant la bibliothèque `libusb-1.0` :
+```bash
+gcc -Wall main_pc.c -o test_led -lusb-1.0
+```
+3. Lancez le programme avec les droits administrateur (nécessaire pour l'accès USB direct) :
+```bash
+sudo ./test_led
+```
+*Le programme interactif se lancera. Tapez `1` pour allumer la LED, `0` pour l'éteindre, et `q` pour quitter.*
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+---
 
-## Name
-Choose a self-explaining name for your project.
+##  Annexe : Restauration de l'Arduino (Mode Usine)
+Si vous devez modifier et reflasher le code de l'ATmega328p plus tard, vous devrez d'abord remettre l'ATmega16u2 dans son état d'origine (port série standard).
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+1. Téléchargez le firmware d'origine de l'Arduino Uno :
+```bash
+wget [https://raw.githubusercontent.com/arduino/ArduinoCore-avr/master/firmwares/atmegaxxu2/arduino-usbserial/Arduino-usbserial-uno.hex](https://raw.githubusercontent.com/arduino/ArduinoCore-avr/master/firmwares/atmegaxxu2/arduino-usbserial/Arduino-usbserial-uno.hex)
+```
+2. Passez en mode DFU (court-circuit RESET/GND) et flashez :
+```bash
+sudo dfu-programmer atmega16u2 erase
+sudo dfu-programmer atmega16u2 flash Arduino-usbserial-uno.hex
+sudo dfu-programmer atmega16u2 reset
+```
+3. Débranchez et rebranchez l'USB. Le port `/dev/ttyACM0` sera de retour.

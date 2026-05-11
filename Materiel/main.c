@@ -1,97 +1,84 @@
 
 #include <avr/io.h>
 #include <util/delay.h>
-// Inclusion retirée car on n'a plus besoin de abs() avec la nouvelle méthode
 
-// --- UART ---
-void uart_init(unsigned int baud) {
-    unsigned int ubrr = F_CPU/16/baud-1;
-    UBRR0H = (unsigned char)(ubrr>>8);
+// Initialisation de l'UART à 9600 bauds
+void uart_init() {
+    unsigned int ubrr = F_CPU / 16 / 9600 - 1;
+    UBRR0H = (unsigned char)(ubrr >> 8);
     UBRR0L = (unsigned char)ubrr;
-    UCSR0B = (1<<RXEN0)|(1<<TXEN0);
-    UCSR0C = (1<<UCSZ01)|(1<<UCSZ00);
+    UCSR0B = (1 << RXEN0) | (1 << TXEN0); // Activer RX et TX
+    UCSR0C = (1 << UCSZ01) | (1 << UCSZ00); // 8 bits de données
 }
 
 void uart_putchar(uint8_t data) {
-    while (!(UCSR0A & (1<<UDRE0)));
+    while (!(UCSR0A & (1 << UDRE0)));
     UDR0 = data;
 }
 
-uint8_t uart_getchar(void) {
-    if (UCSR0A & (1<<RXC0)) return UDR0;
-    return 0;
+uint8_t uart_getchar_nb(uint8_t *data) {
+    if (UCSR0A & (1 << RXC0)) {
+        *data = UDR0;
+        return 1; // Donnée reçue
+    }
+    return 0; // Rien reçu
 }
 
-// --- ADC (Joystick) ---
+// Initialisation de l'ADC pour le Joystick
 void adc_init() {
-    // Référence de tension AVCC (5V), ADC sur 10 bits (ADLAR=0 par défaut)
-    ADMUX = (1<<REFS0);
-    // Activer l'ADC et régler le prescaler à 128 (16MHz/128 = 125KHz)
-    ADCSRA = (1<<ADEN)|(1<<ADPS2)|(1<<ADPS1)|(1<<ADPS0);
+    ADMUX = (1 << REFS0); // Référence AVCC (5V)
+    ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1) | (1 << ADPS0); // Enable ADC, Prescaler 128
 }
 
-uint16_t adc_read(uint8_t channel) {
-    // Sélectionner le canal (0 pour A0, 1 pour A1)
-    ADMUX = (ADMUX & 0xF0) | (channel & 0x0F);
-    // Lancer la conversion
-    ADCSRA |= (1<<ADSC);
-    // Attendre la fin
-    while(ADCSRA & (1<<ADSC));
-    return ADC; // Retourne la valeur brute sur 10 bits
+uint16_t adc_read(uint8_t ch) {
+    ch &= 0b00000111;
+    ADMUX = (ADMUX & 0xF8) | ch;
+    ADCSRA |= (1 << ADSC); // Démarrer la conversion
+    while (ADCSRA & (1 << ADSC)); // Attendre la fin
+    return (ADC);
 }
 
-void init_io() {
-    DDRB |= (1<<DDB5); // LED PB5 en sortie
-    DDRD &= ~0x7C;     // Boutons D2-D6 en entrée
-    PORTD |= 0x7C;     // Pull-ups activés
+// Initialisation des Entrées/Sorties
+void io_init() {
+    DDRB |= (1 << DDB5); // PB5 en sortie (LED)
+
+    // Boutons sur D2 à D6 (PD2 à PD6) en entrée avec Pull-Up
+    DDRD &= ~((1 << DDD2) | (1 << DDD3) | (1 << DDD4) | (1 << DDD5) | (1 << DDD6));
+    PORTD |= (1 << PORTD2) | (1 << PORTD3) | (1 << PORTD4) | (1 << PORTD5) | (1 << PORTD6);
 }
 
 int main(void) {
-    uart_init(9600);
+    uart_init();
     adc_init();
-    init_io();
+    io_init();
 
-    // Variables pour stocker l'état précédent (initialisées à 255 pour forcer le 1er envoi)
-    uint8_t last_x_5bit = 255;
-    uint8_t last_y_5bit = 255;
-    uint8_t last_boutons = 255;
+    uint8_t rx_data;
 
     while (1) {
-        // 1. Lecture Joystick (10 bits) -> conversion en 5 bits (0 à 31)
-        // La correction est ici : on décale de 5 vers la droite (10 - 5 = 5 bits restants)
-        uint8_t x_5bit = adc_read(0) >> 5;
-        uint8_t y_5bit = adc_read(1) >> 5;
+        // --- 1. LECTURE DES ENTRÉES ---
+        // Lecture ADC (0 à 1023). On décale de 5 bits pour avoir une valeur de 0 à 31 (5 bits utiles)
+        uint8_t x_val = (adc_read(0) >> 5) & 0x1F;
+        uint8_t y_val = (adc_read(1) >> 5) & 0x1F;
 
-        // 2. Lecture Boutons (inversés car pull-up, puis décalés pour avoir 0 à 31)
-        // Le décalage de 2 ici est correct car on lit les broches D2 à D6.
-        uint8_t boutons = (~PIND & 0x7C) >> 2;
+        // Lecture des boutons. Inversion car PULL-UP (LOW = pressé)
+        uint8_t boutons = ~(PIND >> 2) & 0x1F;
 
-        // 3. Envoi SI ET SEULEMENT SI l'état a changé (conformément au sujet)
-        if (x_5bit != last_x_5bit || y_5bit != last_y_5bit || boutons != last_boutons) {
+        // --- 2. ENVOI DES TRAMES AU 16U2 ---
+        uart_putchar(0xFF); // Octet de synchronisation
+        uart_putchar((0 << 6) | boutons); // ID Boutons = 00
+        uart_putchar((1 << 6) | x_val);   // ID Axe X = 01
+        uart_putchar((2 << 6) | y_val);   // ID Axe Y = 10
 
-            // Application stricte du protocole : [ID_Bit7 ID_Bit6] [Bit5=1] [Valeur 4-0]
-            uint8_t msg_btn = (0 << 6) | (1 << 5) | (boutons & 0x1F); // ID 00
-            uint8_t msg_x   = (1 << 6) | (1 << 5) | (x_5bit & 0x1F);  // ID 01
-            uint8_t msg_y   = (2 << 6) | (1 << 5) | (y_5bit & 0x1F);  // ID 10
-
-            // Envoi de la trame
-            uart_putchar(0xFF);    // L'octet de synchronisation demandé
-            uart_putchar(msg_btn);
-            uart_putchar(msg_x);
-            uart_putchar(msg_y);
-
-            // Mise à jour des états
-            last_x_5bit = x_5bit;
-            last_y_5bit = y_5bit;
-            last_boutons = boutons;
+        // --- 3. LECTURE DES ORDRES POUR LA LED ---
+        if (uart_getchar_nb(&rx_data)) {
+            if (rx_data == '1' || rx_data == 49) {
+                PORTB |= (1 << PORTB5); // Allumer
+            } else if (rx_data == '0' || rx_data == 48) {
+                PORTB &= ~(1 << PORTB5); // Éteindre
+            }
         }
 
-        // 4. Gestion LED via la liaison série (depuis le PC/16u2)
-        uint8_t c = uart_getchar();
-        if (c == 49) PORTB |= (1<<PORTB5);       // Code ASCII '1'
-        else if (c == 48) PORTB &= ~(1<<PORTB5); // Code ASCII '0'
-
-        _delay_ms(10); // Courte pause pour la stabilité
+        _delay_ms(10); // Petite pause pour ne pas saturer l'UART
     }
     return 0;
 }

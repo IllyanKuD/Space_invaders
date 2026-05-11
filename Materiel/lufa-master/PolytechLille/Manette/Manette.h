@@ -17,6 +17,7 @@
 
     #include <LUFA/Drivers/USB/USB.h>
     #include <LUFA/Drivers/Peripheral/Serial.h>
+
     /* Type Defines: */
     /** Structure définissant le rapport HID envoyé au PC */
     typedef struct
@@ -25,6 +26,7 @@
         int8_t  Y;      /**< Position Y (8 bits signés) */
         uint8_t Button; /**< Masque des boutons pressés (8 bits) */
     } ATTR_PACKED USB_JoystickReport_Data_t;
+
     /* Function Prototypes: */
     void SetupHardware(void);
     void EVENT_USB_Device_Connect(void);
@@ -38,6 +40,7 @@
                                              const uint8_t ReportType,
                                              void* ReportData,
                                              uint16_t* const ReportSize);
+
     void CALLBACK_HID_Device_ProcessHIDReport(USB_ClassInfo_HID_Device_t* const HIDInterfaceInfo,
                                               const uint8_t ReportID,
                                               const uint8_t ReportType,

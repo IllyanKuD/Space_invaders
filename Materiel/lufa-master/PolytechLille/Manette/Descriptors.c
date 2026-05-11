@@ -9,7 +9,6 @@
 #include "Descriptors.h"
 
 /** HID class report descriptor for the Joystick interface. */
-
 const USB_Descriptor_HIDReport_Datatype_t PROGMEM JoystickReport[] =
 {
     0x05, 0x01,          /* Usage Page (Generic Desktop) */
@@ -47,6 +46,7 @@ const USB_Descriptor_HIDReport_Datatype_t PROGMEM JoystickReport[] =
 
     0xC0                 /* End Collection */
 };
+
 /** Device descriptor structure. */
 const USB_Descriptor_Device_t PROGMEM DeviceDescriptor =
 {

@@ -1,3 +1,4 @@
+
 /*
              LUFA Library
      Copyright (C) Dean Camera, 2021.
@@ -132,7 +133,7 @@ bool CALLBACK_HID_Device_CreateHIDReport(USB_ClassInfo_HID_Device_t* const HIDIn
 
     // Mapping des valeurs X et Y (0 à 31) vers la plage du joystick LUFA (-100 à 100)
     int8_t mapped_x = ((int8_t)global_x - 15) * 6;
-    int8_t mapped_y = (15 - (int8_t)global_y ) * 6;
+    int8_t mapped_y = (15 - (int8_t)global_y) * 6;
 
     JoystickReport->X = mapped_x;
     JoystickReport->Y = mapped_y;
@@ -148,5 +149,5 @@ void CALLBACK_HID_Device_ProcessHIDReport(USB_ClassInfo_HID_Device_t* const HIDI
                                           const void* ReportData,
                                           const uint16_t ReportSize)
 {
-
+    // Pas de données IN complexes à traiter pour le joystick
 }
