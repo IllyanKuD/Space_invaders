@@ -1,16 +1,13 @@
-#  TPI Manette USB - Documentation Complète
+#  TPI Manette USB 
 
 Ce projet permet de transformer un Arduino Uno R3 et un Joystick Shield en une véritable manette de jeu USB, incluant un retour visuel (LED) commandable depuis le PC.
 
 
 ---
 
-## ⚙️ Prérequis (Linux)
-Installez la chaîne de compilation AVR, les outils de flashage et les bibliothèques nécessaires sur votre machine de TP :
-```bash
-sudo apt update
-sudo apt install avr-gcc avr-libc avrdude dfu-programmer libusb-1.0-0-dev joystick
-```
+## Prérequis 
+
+La chaîne de compilation AVR et les bibliothèques nécessaires doivent être installés sur votre machine.
 
 ---
 
@@ -39,7 +36,6 @@ sudo dfu-programmer atmega16u2 flash Manette.hex
 sudo dfu-programmer atmega16u2 reset
 ```
 4. **Débranchez et rebranchez** le câble USB.
-   *(L'Arduino est maintenant une manette ! Vous pouvez le vérifier en tapant `lsusb`, l'ID `03eb:2044` doit apparaître).*
 
 ---
 
@@ -67,17 +63,3 @@ sudo ./test_led
 
 ---
 
-##  Annexe : Restauration de l'Arduino (Mode Usine)
-Si vous devez modifier et reflasher le code de l'ATmega328p plus tard, vous devrez d'abord remettre l'ATmega16u2 dans son état d'origine (port série standard).
-
-1. Téléchargez le firmware d'origine de l'Arduino Uno :
-```bash
-wget [https://raw.githubusercontent.com/arduino/ArduinoCore-avr/master/firmwares/atmegaxxu2/arduino-usbserial/Arduino-usbserial-uno.hex](https://raw.githubusercontent.com/arduino/ArduinoCore-avr/master/firmwares/atmegaxxu2/arduino-usbserial/Arduino-usbserial-uno.hex)
-```
-2. Passez en mode DFU (court-circuit RESET/GND) et flashez :
-```bash
-sudo dfu-programmer atmega16u2 erase
-sudo dfu-programmer atmega16u2 flash Arduino-usbserial-uno.hex
-sudo dfu-programmer atmega16u2 reset
-```
-3. Débranchez et rebranchez l'USB. Le port `/dev/ttyACM0` sera de retour.
