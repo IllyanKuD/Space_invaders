@@ -63,3 +63,30 @@ sudo ./test_led
 
 ---
 
+make
+make flash
+-
+wget https://raw.githubusercontent.com/arduino/ArduinoCore-avr/master/firmwares/atmegaxxu2/arduino-usbserial/Arduino-usbserial-uno.hex
+
+sudo dfu-programmer atmega16u2 erase
+sudo dfu-programmer atmega16u2 flash Arduino-usbserial-uno.hex
+sudo dfu-programmer atmega16u2 reset
+-
+ make flash
+ -
+sudo dfu-programmer atmega16u2 erase
+sudo dfu-programmer atmega16u2 flash Manette.hex
+sudo dfu-programmer atmega16u2 reset
+-
+Dans manette
+make
+-
+sudo dfu-programmer atmega16u2 erase
+sudo dfu-programmer atmega16u2 flash Manette.hex
+sudo dfu-programmer atmega16u2 reset
+-
+jstest /dev/input/js0
+-
+Dans Pcapp
+gcc -Wall main_pc.c -o test_led -lusb-1.0
+sudo ./test_led
