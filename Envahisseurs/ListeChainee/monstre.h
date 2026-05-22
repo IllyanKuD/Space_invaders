@@ -4,10 +4,13 @@
 #include <stdbool.h>
 
 typedef struct Entite {
+  int x;
+  int y;
     int ligne;
     int colonne;
     char lut[10];
     int frame;
+  int actif;
 } Entite;
 void initLutins(int m1a, int m1b, int m2a, int m2b, int m3a, int m3b, int ovni);
 void afficherEntite(Entite e);

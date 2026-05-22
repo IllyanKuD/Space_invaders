@@ -1,0 +1,28 @@
+#include "vaisseau.h"
+#include "../Graphique-2.0/libgraph.h"
+
+void initVaisseau(Vaisseau *v, int idLutin, int xMax, int yMax) {
+    v->idLutin = idLutin;
+    v->vitesse = 10;                     // Ajuste la vitesse comme tu veux
+    v->x = xMax / 2 - 20;                // Centré au départ (en estimant la largeur à ~40px)
+    v->y = yMax - 50;                    // Placé à 50 pixels du bas de l'écran
+}
+
+void deplacerVaisseau(Vaisseau *v, char touche, int xMax) {
+    // Déplacement vers la gauche ('g' OU la touche flèche gauche de libgraph)
+    if (touche == 'g' || touche == IHM_GAUCHE) { 
+        v->x -= v->vitesse;
+        if (v->x < 0) v->x = 0;          // Bloque au bord gauche
+    }
+    
+    // Déplacement vers la droite ('d' OU la touche flèche droite de libgraph)
+    if (touche == 'd' || touche == IHM_DROITE) { 
+        v->x += v->vitesse;
+        if (v->x > xMax - 40) v->x = xMax - 40; // Bloque au bord droit (largeur estimée à 40px)
+    }
+}
+void afficherVaisseau(Vaisseau v) {
+    if (v.idLutin >= 0) {
+        afficherLutin(v.idLutin, v.x, v.y);
+    }
+}

@@ -15,12 +15,21 @@ void initLutins(int m1a, int m1b, int m2a, int m2b, int m3a, int m3b, int ovni) 
 }
 
 void deplacerMonstres(Entite *monstres, int nb) {
+    static int topChrono = 0;
+    topChrono++;
+
+    if (topChrono < 5) {
+        return; 
+    }
+   
+    topChrono = 0;
+
     int toucheBord = 0;
 
     // 1. Vérifier si un monstre touche le bord
     for (int i = 0; i < nb; i++) {
         int prochainX = monstres[i].colonne + direction;
-        if (prochainX < 0 || prochainX > 19) { // 20 colonnes max sur l'écran
+        if (prochainX < 0 || prochainX > 19) { 
             toucheBord = 1;
             break;
         }
@@ -28,21 +37,18 @@ void deplacerMonstres(Entite *monstres, int nb) {
 
     // 2. Déplacer et changer la frame d'animation
     if (toucheBord) {
-        direction = -direction; // Inverser la direction
+        direction = -direction; 
         for (int i = 0; i < nb; i++) {
-            monstres[i].ligne++; // Descendre d'un cran
-            // On change aussi la frame quand on descend
+            monstres[i].ligne++; 
             monstres[i].frame = (monstres[i].frame == 0) ? 1 : 0;
         }
     } else {
         for (int i = 0; i < nb; i++) {
             monstres[i].colonne += direction;
-            // Alterne l'image à chaque pas
             monstres[i].frame = (monstres[i].frame == 0) ? 1 : 0;
         }
     }
 }
-
 void afficherEntite(Entite e) {
     int idFinal = -1;
 

@@ -1,0 +1,16 @@
+#ifndef VAISSEAU_H
+#define VAISSEAU_H
+
+typedef struct {
+    int x;           // Position X en pixels
+    int y;           // Position Y fixe (proche du bas de l'écran)
+    int vitesse;     // Vitesse de déplacement en pixels
+    int idLutin;     // L'ID du lutin chargé pour le vaisseau
+} Vaisseau;
+
+// Fonctions principales
+void initVaisseau(Vaisseau *v, int idLutin, int xMax, int yMax);
+void deplacerVaisseau(Vaisseau *v, char touche, int xMax);
+void afficherVaisseau(Vaisseau v);
+
+#endif
