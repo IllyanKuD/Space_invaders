@@ -18,7 +18,7 @@ void deplacerMonstres(Entite *monstres, int nb) {
     static int topChrono = 0;
     topChrono++;
 
-    if (topChrono < 5) {
+    if (topChrono < 10) {
         return; 
     }
    

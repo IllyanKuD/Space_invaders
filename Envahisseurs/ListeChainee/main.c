@@ -8,6 +8,8 @@
 #include "vaisseau.h"
 #include "../Graphique-2.0/libgraph.h"
 #include "collisions.h"
+#include "trool.h"
+#include "god.h"
 #define NB_MONSTRES 30
 #define NB_BOUCLIERS 4 
 int main(void) {
@@ -15,7 +17,7 @@ int main(void) {
     srand(time(NULL));
 
     // Initialisation de la fenêtre
-    if (!creerSurface(800, 600, "Space Invaders - Monstres et Boucliers")) {
+    if (!creerSurface(800, 600, "Space Invaders Polytech_Lille")) {
         return 1;
     }
 
@@ -61,9 +63,12 @@ int main(void) {
     initBombes(bombes);
 
     // 3. Les Boucliers
-    int xBoucliers[] = {100, 300, 500, 700};
-    int yBoucliers = 500;
-
+    Bouclier boucliers[NB_BOUCLIERS] = {
+      {100, 500, 3},
+      {300, 500, 3},
+      {500, 500, 3},
+      {700, 500, 3}
+    };
     // 4. Création et initialisation du vaisseau et de son chargeur
     Vaisseau joueur;
     initVaisseau(&joueur, lutinVaisseau, 800, 600);
@@ -102,6 +107,22 @@ int main(void) {
 	// Gestion collisions montres
 
 	gererCollisions(chargeurJoueur, MAX_MISSILES, monstres, NB_MONSTRES);
+
+	// Gestion collisions vaisseau
+      
+        
+	if (gererCollisionsVaisseau(bombes, MAX_BOMBES, &joueur)) {
+	  if (god_mode_actif) {
+	    // Le missile nous touche mais on ne meurt pas !
+	    printf("[GOD MODE] Ouf ! Une bombe vous a traverse sans faire de degats.\n");
+	  } else {
+	    // Comportement normal : mort instantanée
+	    printf("GAME OVER\n");
+	    running = 0; 
+	  }
+        }
+	// Gestion collisions boucliers
+        gererCollisionsBoucliers(chargeurJoueur, MAX_MISSILES, bombes, MAX_BOMBES, boucliers, NB_BOUCLIERS);
         // --- ÉTAPE 2 : AFFICHAGE ---
 
         // Dessin des monstres}
@@ -111,7 +132,7 @@ int main(void) {
 	      }
 	    }
 	 
-        // Dessin des missiles du joueur (rafale)
+        // Dessin des missiles du joueur 
         for (int i = 0; i < MAX_MISSILES; i++) {
             if (chargeurJoueur[i].actif) {
                 afficherLutin(lutinMissile, chargeurJoueur[i].x, chargeurJoueur[i].y);
@@ -128,10 +149,12 @@ int main(void) {
         // Dessin des boucliers
         if (lutinBouclier >= 0) {
             for (int i = 0; i < NB_BOUCLIERS; i++) {
-                afficherLutin(lutinBouclier, xBoucliers[i], yBoucliers);
+                if (boucliers[i].vie > 0) {
+                    afficherLutin(lutinBouclier, boucliers[i].x, boucliers[i].y);
+                }
             }
         }
-
+       
         // Dessin du vaisseau du joueur
         afficherVaisseau(joueur);
 
@@ -156,6 +179,13 @@ int main(void) {
             
             if (touche == 'q' || touche == 'Q') {
                 running = 0;
+            }
+	    if (touche == 't' || touche == 'T') {
+                trool();
+            }
+	    // Activation / Désactivation du God Mode
+            if (touche == 'y' || touche == 'Y') {
+                alternerGodMode();
             }
         }
     }
