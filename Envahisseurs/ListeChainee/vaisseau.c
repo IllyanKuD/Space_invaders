@@ -1,5 +1,6 @@
 #include "vaisseau.h"
 #include "../Graphique-2.0/libgraph.h"
+#include <stdlib.h>
 // ==========================================
 //          FONCTIONS DU VAISSEAU
 // ==========================================
@@ -39,42 +40,54 @@ void actualiserRecharge(Vaisseau *v) {
 //          FONCTIONS DES MISSILES
 // ==========================================
 
-// Initialise tout le tableau de missiles à l'état inactif
-void initMissiles(Missile tirs[], int taille) {
-    for (int i = 0; i < taille; i++) {
-        tirs[i].x = 0;
-        tirs[i].y = 0;
-        tirs[i].actif = 0;
+void lancerMissileRafale(Missile **liste, Vaisseau *v) {
+    // 1. On vérifie si le vaisseau a le droit de tirer (compteur de recharge à 0)
+    if (v->recharge > 0) {
+        return; 
     }
+
+    // 2. Allocation dynamique d'un nouveau missile
+    Missile *nouveau = malloc(sizeof(Missile));
+    if (nouveau == NULL) return; // Sécurité mémoire
+
+    // Coordonnées de départ (centré par rapport au vaisseau, à ajuster selon ton BMP)
+    nouveau->x = v->x + 14; 
+    nouveau->y = v->y - 10;
+    
+    // 3. Insertion en tête de la liste chaînée
+    nouveau->suivant = *liste;
+    *liste = nouveau;
+
+    // 4. On réenclenche le cooldown du vaisseau
+    v->recharge = v->cadence;
 }
 
-// Cherche un missile libre dans le chargeur et l'active
-void lancerMissileRafale(Missile tirs[], int taille, Vaisseau *v) {
-    // On ne vérifie le chargeur que si le canon est refroidi
-    if (v->recharge == 0) {
-        for (int i = 0; i < taille; i++) {
-            if (!tirs[i].actif) { // On a trouvé un emplacement de balle libre !
-                tirs[i].actif = 1;
-                tirs[i].x = v->x + 16; 
-                tirs[i].y = v->y - 10; 
-                
-                v->recharge = v->cadence; // On enclenche le cooldown
-                break; // On quitte la boucle pour ne tirer qu'UN SEUL missile d'un coup
-            }
-        }
-    }
-}
+void actualiserMissiles(Missile **liste) {
+    Missile *courant = *liste;
+    Missile *precedent = NULL;
 
-// Fait monter TOUS les missiles actifs vers le haut de l'écran
-void actualiserMissiles(Missile tirs[], int taille) {
-    for (int i = 0; i < taille; i++) {
-        if (tirs[i].actif) {
-            tirs[i].y -= 20; // Vitesse de montée du missile (ajuste si besoin)
+    while (courant != NULL) {
+        courant->y -= 12; // Le missile monte vers le haut de l'écran
+
+        // Si le missile sort de l'écran (y < 0)
+        if (courant->y < 0) {
+            Missile *aSupprimer = courant;
             
-            // Si le missile sort de l'écran, il redevient disponible dans le chargeur
-            if (tirs[i].y < 0) {
-                tirs[i].actif = 0;
+            if (precedent == NULL) {
+                // On supprime la tête de liste
+                *liste = courant->suivant;
+                courant = *liste;
+            } else {
+                // On court-circuite l'élément à supprimer
+                precedent->suivant = courant->suivant;
+                courant = courant->suivant;
             }
+            
+            free(aSupprimer); // Libération de la mémoire !
+        } else {
+            // On avance normalement dans la liste
+            precedent = courant;
+            courant = courant->suivant;
         }
     }
 }

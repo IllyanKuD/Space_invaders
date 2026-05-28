@@ -3,15 +3,15 @@
 
 #include "monstre.h"
 
-#define MAX_BOMBES 10
-
-typedef struct {
-    int x, y;    // Position précise en pixels pour une chute fluide
-    int active;  // 1 si elle tombe, 0 si elle est disponible pour un nouveau tir
+// La structure devient un maillon d'une liste chaînée
+typedef struct Bombe {
+    int x;
+    int y;
+    struct Bombe *suivant; // Pointeur vers la bombe suivante
 } Bombe;
 
-void initBombes(Bombe *bombes);
-void lancerBombe(Bombe *bombes, Entite *monstres, int nbMonstres);
-void actualiserBombes(Bombe *bombes);
+// Les nouvelles fonctions pour gérer la liste
+void lancerBombe(Bombe **liste, Entite monstres[], int nbMonstres);
+void actualiserBombes(Bombe **liste);
 
 #endif

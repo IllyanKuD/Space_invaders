@@ -10,6 +10,7 @@
 #include "collisions.h"
 #include "trool.h"
 #include "god.h"
+#include "score.h"
 #define NB_MONSTRES 30
 #define NB_BOUCLIERS 4 
 int main(void) {
@@ -20,7 +21,10 @@ int main(void) {
     if (!creerSurface(800, 600, "Space Invaders Polytech_Lille")) {
         return 1;
     }
-
+    //Initialisation score
+    int monScore;
+    initialiserScore(&monScore);
+    
     // =========================
     // CHARGEMENT DES LUTINS
     // =========================
@@ -59,8 +63,7 @@ int main(void) {
     }
 
     // 2. Les Bombes
-    Bombe bombes[MAX_BOMBES];
-    initBombes(bombes);
+ Bombe *listeBombes = NULL; 
 
     // 3. Les Boucliers
     Bouclier boucliers[NB_BOUCLIERS] = {
@@ -73,8 +76,8 @@ int main(void) {
     Vaisseau joueur;
     initVaisseau(&joueur, lutinVaisseau, 800, 600);
     
-    Missile chargeurJoueur[MAX_MISSILES]; // Tableau pour gérer la rafale
-    initMissiles(chargeurJoueur, MAX_MISSILES);
+    // Tableau pour gérer la rafale
+   Missile *listeMissiles = NULL; 
 
     // =========================
     // BOUCLE DE JEU
@@ -92,26 +95,27 @@ int main(void) {
 
         // Tir aléatoire des monstres
         if (rand() % 15 == 0) {
-            lancerBombe(bombes, monstres, NB_MONSTRES);
+           lancerBombe(&listeBombes, monstres, NB_MONSTRES); 
         }
 
         // Faire monter TOUS les tirs actifs du joueur
-        actualiserMissiles(chargeurJoueur, MAX_MISSILES);
+        actualiserMissiles(&listeMissiles);
 
         // Mise à jour de la position des bombes 
-        actualiserBombes(bombes);
+        actualiserBombes(&listeBombes);
         
         // Refroidissement du canon du vaisseau
         actualiserRecharge(&joueur);
 
 	// Gestion collisions montres
 
-	gererCollisions(chargeurJoueur, MAX_MISSILES, monstres, NB_MONSTRES);
+	gererCollisions(&listeMissiles, monstres,NB_MONSTRES, &monScore);
+
 
 	// Gestion collisions vaisseau
       
         
-	if (gererCollisionsVaisseau(bombes, MAX_BOMBES, &joueur)) {
+	if (gererCollisionsVaisseau(&listeBombes, &joueur)) {
 	  if (god_mode_actif) {
 	    // Le missile nous touche mais on ne meurt pas !
 	    printf("[GOD MODE] Ouf ! Une bombe vous a traverse sans faire de degats.\n");
@@ -122,7 +126,9 @@ int main(void) {
 	  }
         }
 	// Gestion collisions boucliers
-        gererCollisionsBoucliers(chargeurJoueur, MAX_MISSILES, bombes, MAX_BOMBES, boucliers, NB_BOUCLIERS);
+        gererCollisionsBoucliers(&listeMissiles, &listeBombes, boucliers, NB_BOUCLIERS);
+
+
         // --- ÉTAPE 2 : AFFICHAGE ---
 
         // Dessin des monstres}
@@ -133,17 +139,17 @@ int main(void) {
 	    }
 	 
         // Dessin des missiles du joueur 
-        for (int i = 0; i < MAX_MISSILES; i++) {
-            if (chargeurJoueur[i].actif) {
-                afficherLutin(lutinMissile, chargeurJoueur[i].x, chargeurJoueur[i].y);
-            }
-        }
+       Missile *m = listeMissiles;
+while (m != NULL) {
+    afficherLutin(lutinMissile, m->x, m->y); // 
+    m = m->suivant; // On passe au missile suivant
+}
 
         // Dessin des bombes
-        for (int i = 0; i < MAX_BOMBES; i++) {
-            if (bombes[i].active) {
-                afficherLutin(lutinBombe, bombes[i].x, bombes[i].y);
-            }
+       Bombe *b = listeBombes;
+        while (b != NULL) {
+            afficherLutin(lutinBombe, b->x, b->y);
+            b = b->suivant; // On passe à la suivante
         }
 
         // Dessin des boucliers
@@ -158,9 +164,11 @@ int main(void) {
         // Dessin du vaisseau du joueur
         afficherVaisseau(joueur);
 
+	// Affiche le score en haut à gauche à la position X=10, Y=10
+	afficherScore(monScore, 10, 10); 
         // On rafraîchit l'écran UNE SEULE fois une fois tout dessiné
         majSurface();
-        pauseIHM(100);
+        pauseIHM(35);
 
         // --- ÉTAPE 3 : ÉVÉNEMENTS ---
         lireEvenement(&evt, &touche);
@@ -174,7 +182,7 @@ int main(void) {
             
             // Gestion du tir en rafale (Espace ou code 0)
             if (touche == 0 || touche == ' ') {
-                lancerMissileRafale(chargeurJoueur, MAX_MISSILES, &joueur);
+                lancerMissileRafale(&listeMissiles, &joueur);
             }
             
             if (touche == 'q' || touche == 'Q') {
@@ -193,6 +201,15 @@ int main(void) {
     // =========================
     // NETTOYAGE FINAL
     // =========================
+    Bombe *courant = listeBombes;
+    while (courant != NULL) {
+        Bombe *aSupprimer = courant;
+        courant = courant->suivant; 
+        free(aSupprimer);           
+    }
+    listeBombes = NULL;            
+
+    
     nettoyerLutins(); 
     fermerSurface(); 
     

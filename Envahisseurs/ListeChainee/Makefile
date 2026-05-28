@@ -21,6 +21,7 @@ SRCS = main.c \
        collisions.c \
        trool.c \
        god.c \
+       score.c \
        $(GRAPH_DIR)/libgraph.c
 
 # =========================

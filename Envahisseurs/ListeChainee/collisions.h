@@ -1,21 +1,22 @@
 #ifndef COLLISIONS_H
 #define COLLISIONS_H
 
-#include "vaisseau.h"
-#include "monstre.h"
+#include "monstre.h" 
 #include "bombe.h"
+#include "vaisseau.h"
 
+// 🛡️ REAJOUT : La structure Bouclier qui manquait au compilateur
 typedef struct {
     int x;
     int y;
-    int vie; // Nombre de tirs qu'il peut encaisser avant de disparaître
+    int vie;
 } Bouclier;
-// Détecte si des missiles du joueur touchent des monstres actifs
-void gererCollisions(Missile tirs[], int tailleTirs, Entite monstres[], int nbMonstres);
 
-// Renvoie 1 si le vaisseau est touché, 0 sinon
-int gererCollisionsVaisseau(Bombe bombes[], int maxBombes, Vaisseau *joueur);
-// Gère les impacts sur les boucliers (tirs joueur ET bombes monstres)
-void gererCollisionsBoucliers(Missile tirs[], int tailleTirs, Bombe bombes[], int maxBombes, Bouclier boucliers[], int nbBoucliers);
+// Prototypes des fonctions de collision
+void gererCollisions(Missile **listeMissiles, Entite monstres[], int nbMonstres, int *score);
+
+void gererCollisionsBoucliers(Missile **listeMissiles, Bombe **listeBombes, Bouclier boucliers[], int nbBoucliers);
+
+int gererCollisionsVaisseau(Bombe **listeBombes, Vaisseau *joueur);
 
 #endif

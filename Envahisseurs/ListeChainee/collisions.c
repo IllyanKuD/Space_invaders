@@ -1,7 +1,12 @@
 #include "collisions.h"
+#include "score.h" 
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
 
-#define LARGEUR_MONSTRE 32
-#define HAUTEUR_MONSTRE 32
+#define LARGEUR_MONSTRE 40
+#define HAUTEUR_MONSTRE 40
+
 #define LARGEUR_MISSILE 6
 #define HAUTEUR_MISSILE 12
 
@@ -11,9 +16,8 @@
 #define HAUTEUR_BOMBE 12
 
 #define LARGEUR_BOUCLIER 40
-#define HAUTEUR_BOUCLIER 32
+#define HAUTEUR_BOUCLIER 40 
 
-// Fonction interne : Renvoie 1 si deux rectangles se chevauchent, 0 sinon
 static int verifierBoiteCollision(int x1, int y1, int w1, int h1, int x2, int y2, int w2, int h2) {
     return (x1 < x2 + w2 &&
             x1 + w1 > x2 &&
@@ -21,87 +25,127 @@ static int verifierBoiteCollision(int x1, int y1, int w1, int h1, int x2, int y2
             y1 + h1 > y2);
 }
 
-void gererCollisions(Missile tirs[], int tailleTirs, Entite monstres[], int nbMonstres) {
-    for (int i = 0; i < tailleTirs; i++) {
-        // On ne teste que les missiles qui volent
-        if (tirs[i].actif) {
-            
-            for (int j = 0; j < nbMonstres; j++) {
-                // On ne teste que les monstres encore vivants
-                if (monstres[j].actif) {
-                    int monstreX = monstres[j].colonne * 40;
-                    int monstreY = monstres[j].ligne * 40;
+// =========================================================================
+// 1. MISSILES JOUEUR VS MONSTRES (Mis à jour avec le score !)
+// =========================================================================
+void gererCollisions(Missile **listeMissiles, Entite monstres[], int nbMonstres, int *score) {
+    Missile *courant = *listeMissiles;
+    Missile *precedent = NULL;
+
+    while (courant != NULL) {
+        int missileDetruit = 0;
+
+        for (int i = 0; i < nbMonstres; i++) {
+            if (monstres[i].actif) {
+                int mx = monstres[i].colonne * 40;
+                int my = monstres[i].ligne * 40;
+
+                if (verifierBoiteCollision(courant->x, courant->y, LARGEUR_MISSILE, HAUTEUR_MISSILE,
+                                           mx, my, LARGEUR_MONSTRE, HAUTEUR_MONSTRE)) { 
                     
-                    // Vérification du crash avec les bonnes coordonnées en pixels
-                    if (verifierBoiteCollision(tirs[i].x, tirs[i].y, LARGEUR_MISSILE, HAUTEUR_MISSILE,
-                                               monstreX, monstreY, LARGEUR_MONSTRE, HAUTEUR_MONSTRE)) {
-                        
-                        tirs[i].actif = 0;     // Le missile disparaît
-                        monstres[j].actif = 0;  // Le monstre meurt !
-                        
-                        break; // Ce missile a touché, on passe au suivant
-                    }
+                    monstres[i].actif = 0;    // Le monstre meurt
+                    ajouterPoints(score, 10); // 💥 AJOUT : +10 points dans ton module score !
+                    missileDetruit = 1;       // Le missile disparaît
+                    break;                 
                 }
             }
-            
+        }
+
+        if (missileDetruit) {
+            Missile *aSupprimer = courant;
+            if (precedent == NULL) {
+                *listeMissiles = courant->suivant;
+                courant = *listeMissiles;
+            } else {
+                precedent->suivant = courant->suivant;
+                courant = courant->suivant;
+            }
+            free(aSupprimer);
+        } else {
+            precedent = courant;
+            courant = courant->suivant;
         }
     }
 }
 
-int gererCollisionsVaisseau(Bombe bombes[], int maxBombes, Vaisseau *joueur) {
-    for (int i = 0; i < maxBombes; i++) {
-        // On ne teste que les bombes qui tombent 
-        if (bombes[i].active) {
-            
-            // Vérification du crash entre la bombe i et le vaisseau
-            if (verifierBoiteCollision(bombes[i].x, bombes[i].y, LARGEUR_BOMBE, HAUTEUR_BOMBE,
-                                       joueur->x, joueur->y, LARGEUR_VAISSEAU, HAUTEUR_VAISSEAU)) {
-                
-                bombes[i].active = 0; // 
-                
-                printf("BIM ! Le vaisseau a ete touche !\n");
-                
-                return 1;             }
-        }
-    }
-    return 0; // Aucune bombe n'a touché le vaisseau 
-}
-
-
-void gererCollisionsBoucliers(Missile tirs[], int tailleTirs, Bombe bombes[], int maxBombes, Bouclier boucliers[], int nbBoucliers) {
+// =========================================================================
+// 2. MISSILES ET BOMBES VS BOUCLIERS
+// =========================================================================
+void gererCollisionsBoucliers(Missile **listeMissiles, Bombe **listeBombes, Bouclier boucliers[], int nbBoucliers) {
     
-    // JOUEUR 
-    for (int i = 0; i < tailleTirs; i++) {
-        if (tirs[i].actif) {
-            for (int j = 0; j < nbBoucliers; j++) {
-                // On ne teste que les boucliers encore entiers (vie > 0)
-                if (boucliers[j].vie > 0) {
-                    if (verifierBoiteCollision(tirs[i].x, tirs[i].y, LARGEUR_MISSILE, HAUTEUR_MISSILE,
-                                               boucliers[j].x, boucliers[j].y, LARGEUR_BOUCLIER, HAUTEUR_BOUCLIER)) {
-                        
-                        tirs[i].actif = 0;       // Le missile du joueur est arrêté
-                        boucliers[j].vie--;     // Le bouclier subit des dégâts obligatoires (attention à ne pas tirer sur tes propres protections !)
-                        break;
-                    }
-                }
+    // --- SECTION A : MISSILES JOUEUR VS BOUCLIERS ---
+    Missile *mCourant = *listeMissiles;
+    Missile *mPrecedent = NULL;
+    while (mCourant != NULL) {
+        int mDetruit = 0;
+        for (int j = 0; j < nbBoucliers; j++) {
+            int bx = boucliers[j].x;
+            int by = boucliers[j].y;
+
+            if (boucliers[j].vie > 0 && verifierBoiteCollision(mCourant->x, mCourant->y, LARGEUR_MISSILE, HAUTEUR_MISSILE, 
+                                                               bx, by, LARGEUR_BOUCLIER, HAUTEUR_BOUCLIER)) {
+                boucliers[j].vie--; 
+                mDetruit = 1;       
+                break;
             }
         }
+        if (mDetruit) {
+            Missile *aSupprimer = mCourant;
+            if (mPrecedent == NULL) { *listeMissiles = mCourant->suivant; mCourant = *listeMissiles; }
+            else { mPrecedent->suivant = mCourant->suivant; mCourant = mCourant->suivant; }
+            free(aSupprimer);
+        } else { mPrecedent = mCourant; mCourant = mCourant->suivant; }
     }
 
-    // 2 MONSTRES
-    for (int i = 0; i < maxBombes; i++) {
-        if (bombes[i].active) {
-            for (int j = 0; j < nbBoucliers; j++) {
-                if (boucliers[j].vie > 0) {
-                    if (verifierBoiteCollision(bombes[i].x, bombes[i].y, LARGEUR_BOMBE, HAUTEUR_BOMBE,
-                                               boucliers[j].x, boucliers[j].y, LARGEUR_BOUCLIER, HAUTEUR_BOUCLIER)) {
-                        
-                        bombes[i].active = 0;    // La bombe du monstre explose sur le bouclier
-                        boucliers[j].vie--;     // Le bouclier encaisse et perd 1 PV
-                        break;
-                    }
-                }
+    // --- SECTION B : BOMBES MONSTRES VS BOUCLIERS ---
+    Bombe *bCourant = *listeBombes;
+    Bombe *bPrecedent = NULL;
+    while (bCourant != NULL) {
+        int bDetruit = 0;
+        for (int j = 0; j < nbBoucliers; j++) {
+            int bx = boucliers[j].x;
+            int by = boucliers[j].y;
+
+            if (boucliers[j].vie > 0 && verifierBoiteCollision(bCourant->x, bCourant->y, LARGEUR_BOMBE, HAUTEUR_BOMBE, 
+                                                               bx, by, LARGEUR_BOUCLIER, HAUTEUR_BOUCLIER)) {
+                boucliers[j].vie--; 
+                bDetruit = 1;       
+                break;
             }
         }
+        if (bDetruit) {
+            Bombe *aSupprimer = bCourant;
+            if (bPrecedent == NULL) { *listeBombes = bCourant->suivant; bCourant = *listeBombes; }
+            else { bPrecedent->suivant = bCourant->suivant; bCourant = bCourant->suivant; }
+            free(aSupprimer);
+        } else { bPrecedent = bCourant; bCourant = bCourant->suivant; }
     }
+}
+
+// =========================================================================
+// 3. BOMBES VS JOUEUR
+// =========================================================================
+int gererCollisionsVaisseau(Bombe **listeBombes, Vaisseau *joueur) {
+    Bombe *courant = *listeBombes;
+    Bombe *precedent = NULL;
+
+    while (courant != NULL) {
+        if (verifierBoiteCollision(courant->x, courant->y, LARGEUR_BOMBE, HAUTEUR_BOMBE,
+                                   joueur->x, joueur->y, LARGEUR_VAISSEAU, HAUTEUR_VAISSEAU)) {
+            
+            Bombe *aSupprimer = courant;
+            if (precedent == NULL) {
+                *listeBombes = courant->suivant;
+            } else {
+                precedent->suivant = courant->suivant;
+            }
+            
+            free(aSupprimer); 
+            return 1; 
+        }
+
+        precedent = courant;
+        courant = courant->suivant;
+    }
+    return 0;
 }
