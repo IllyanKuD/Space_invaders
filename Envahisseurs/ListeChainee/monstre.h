@@ -4,8 +4,6 @@
 #include <stdbool.h>
 
 typedef struct Entite {
-  int x;
-  int y;
     int ligne;
     int colonne;
     char lut[10];

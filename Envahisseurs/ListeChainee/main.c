@@ -3,7 +3,6 @@
 #include <string.h>
 #include <time.h>
 #include "bombe.h"
-#include "plateau.h"
 #include "monstre.h"
 #include "vaisseau.h"
 #include "../Graphique-2.0/libgraph.h"
