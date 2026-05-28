@@ -1,3 +1,30 @@
+# Space Invaders - Polytech Lille
+
+Bienvenue sur le projet **Space Invaders**, développé en langage C. Ce jeu est une implémentation du célèbre classique d'arcade, conçu pour illustrer la gestion des listes chaînées, la détection de collisions et la manipulation de ressources graphiques.
+
+## Jeu 
+Dans ce jeu, tu incarnes un vaisseau spatial et tu dois défendre la Terre contre une invasion de monstres extraterrestres.
+
+* **Objectif :** Éliminer tous les monstres avant qu'ils n'atteignent le bas de l'écran ou que tes boucliers ne soient détruits.
+* **Contrôles :**
+    * **G / D** : Déplacer le vaisseau vers la gauche ou la droite.
+    * **Espace** : Tirer un missile.
+    * **Q** : Quitter le jeu.
+    * **T** : Fonction bonus secrète.
+    * **Y** : Activer/Désactiver le "God Mode" (invincibilité).
+
+## 🛠️ Architecture technique
+Le projet est structuré de manière modulaire pour faciliter la maintenance :
+
+| Module | Rôle |
+| :--- | :--- |
+| `main.c` | Boucle principale et gestion des événements |
+| `collisions.c` | Moteur physique et détection des impacts |
+| `bombe.c` | Gestion des tirs ennemis (listes chaînées) |
+| `vaisseau.c` | Pilotage et système de tir |
+| `monstre.c` | Comportement et animation des ennemis |
+| `score.c` | Gestion et affichage du score |
+
 #  TPI Manette USB 
 
 Ce projet permet de transformer un Arduino Uno R3 et un Joystick Shield en une véritable manette de jeu USB, incluant un retour visuel (LED) commandable depuis le PC.
