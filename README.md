@@ -12,8 +12,6 @@ Bienvenue sur le projet **Space Invaders**, développé en langage C. Ce jeu est
     * **Y** : Activer/Désactiver le "God Mode" (invincibilité).
 
 ## Architecture technique
-Le projet est structuré de manière modulaire pour faciliter la maintenance :
-
 | Module | Rôle |
 | :--- | :--- |
 | `main.c` | Boucle principale et gestion des événements |
