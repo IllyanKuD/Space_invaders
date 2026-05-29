@@ -3,9 +3,7 @@
 Bienvenue sur le projet **Space Invaders**, développé en langage C. Ce jeu est une implémentation du célèbre classique d'arcade, conçu pour illustrer la gestion des listes chaînées, la détection de collisions et la manipulation de ressources graphiques.
 
 ## Jeu 
-Dans ce jeu, tu incarnes un vaisseau spatial et tu dois défendre la Terre contre une invasion de monstres extraterrestres.
-
-* **Objectif :** Éliminer tous les monstres avant qu'ils n'atteignent le bas de l'écran ou que tes boucliers ne soient détruits.
+* **Objectif :** Éliminer tous les monstres avant qu'ils n'atteignent le bas de l'écran.
 * **Contrôles :**
     * **G / D** : Déplacer le vaisseau vers la gauche ou la droite.
     * **Espace** : Tirer un missile.
@@ -24,6 +22,8 @@ Le projet est structuré de manière modulaire pour faciliter la maintenance :
 | `vaisseau.c` | Pilotage et système de tir |
 | `monstre.c` | Comportement et animation des ennemis |
 | `score.c` | Gestion et affichage du score |
+
+Les entités ont été gérer séparement. Cependant, on reste sur des listes contingues. Je vois uniquement ce jour qu'il était demandé une seule struct entite (29/05).
 
 #  TPI Manette USB 
 
