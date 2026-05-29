@@ -11,7 +11,7 @@ Bienvenue sur le projet **Space Invaders**, développé en langage C. Ce jeu est
     * **T** : Fonction bonus secrète.
     * **Y** : Activer/Désactiver le "God Mode" (invincibilité).
 
-## 🛠️ Architecture technique
+## Architecture technique
 Le projet est structuré de manière modulaire pour faciliter la maintenance :
 
 | Module | Rôle |
@@ -23,7 +23,7 @@ Le projet est structuré de manière modulaire pour faciliter la maintenance :
 | `monstre.c` | Comportement et animation des ennemis |
 | `score.c` | Gestion et affichage du score |
 
-Les entités ont été gérer séparement. Cependant, on reste sur des listes contingues. Je vois uniquement ce jour qu'il était demandé une seule struct entite (29/05).
+Les entités ont été gérées séparement. Cependant, on reste sur des listes contingues. Je vois uniquement ce jour qu'il était demandé une seule struct entite (29/05).
 
 #  TPI Manette USB 
 
