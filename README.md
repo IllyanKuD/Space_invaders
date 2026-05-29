@@ -22,6 +22,13 @@ Bienvenue sur le projet **Space Invaders**, développé en langage C. Ce jeu est
 | `score.c` | Gestion et affichage du score |
 
 Les entités ont été gérées séparement. Cependant, on reste sur des listes contingues. Je vois uniquement ce jour qu'il était demandé une seule struct entite (29/05).
+## Lancer le programme
+
+```bash
+cd /tpi_kuderski/Envahisseurs/ListeChainee
+make
+./SpaceInvaders_kuderski
+```
 
 #  TPI Manette USB 
 
