@@ -1,18 +1,27 @@
 #include <stdlib.h>
 #include "bombe.h"
 
+#define HAUTEUR_ECRAN           600
+#define VITESSE_BOMBE           10
+
+// Gestion de la grille et du centrage de la bombe sous le monstre
+#define TAILLE_CASE_GRILLE      40  // Largeur/Hauteur d'une case de la grille de monstres
+#define DECALAGE_CENTRE_X       16  // Ajustement X pour centrer le tir
+#define DECALAGE_DEPART_Y       32  // Ajustement Y pour faire apparaître la bombe sous le monstre
+
+
 void lancerBombe(Bombe **liste, Entite monstres[], int nbMonstres) {
     // 1. Choisir un monstre vivant au hasard
     int index = rand() % nbMonstres;
     if (!monstres[index].actif) return; // Si le monstre est mort, il ne tire pas
 
-    // 2. Créer une nouvelle bombe (Allocation dynamique)
+    // 2. Créer une nouvelle bombe 
     Bombe *nouvelle = malloc(sizeof(Bombe));
-    if (nouvelle == NULL) return; // Sécurité si le PC n'a plus de mémoire
+    if (nouvelle == NULL) return; 
 
-    // Coordonnées de départ (basées sur la grille du monstre)
-    nouvelle->x = (monstres[index].colonne * 40) + 16; 
-    nouvelle->y = (monstres[index].ligne * 40) + 32;
+    // Coordonnées de départ calculées proprement sans valeurs magiques
+    nouvelle->x = (monstres[index].colonne * TAILLE_CASE_GRILLE) + DECALAGE_CENTRE_X; 
+    nouvelle->y = (monstres[index].ligne * TAILLE_CASE_GRILLE) + DECALAGE_DEPART_Y;
     
     // 3. Insérer en tête de liste chaînée
     nouvelle->suivant = *liste;
@@ -24,10 +33,10 @@ void actualiserBombes(Bombe **liste) {
     Bombe *precedent = NULL;
 
     while (courant != NULL) {
-        courant->y += 10; // La bombe descend
+        courant->y += VITESSE_BOMBE; // La bombe descend selon la constante de vitesse
 
-        // Si la bombe sort de l'écran (bas de la fenêtre 600px)
-        if (courant->y > 600) {
+        // Si la bombe sort de l'écran (bas de la fenêtre)
+        if (courant->y > HAUTEUR_ECRAN) {
             Bombe *aSupprimer = courant;
             
             if (precedent == NULL) {

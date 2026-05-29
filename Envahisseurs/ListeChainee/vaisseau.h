@@ -1,16 +1,14 @@
 #ifndef VAISSEAU_H
 #define VAISSEAU_H
 
-// Plus besoin de MAX_MISSILES ! La seule limite est la cadence de tir du vaisseau.
-
-// Structure pour le tir du joueur (version liste chaînée)
+// Structure pour le tir du joueur 
 typedef struct Missile {
     int x;
     int y;
     struct Missile *suivant; // Pointeur vers le missile suivant
 } Missile;
 
-// Structure du vaisseau (Inchangée)
+// Structure du vaisseau
 typedef struct {
     int x;           
     int y;           
@@ -18,6 +16,7 @@ typedef struct {
     int idLutin;     
     int cadence;     // Temps d'attente (cooldown)
     int recharge;    // Compteur interne de recharge (descend à 0)
+    int vies;       
 } Vaisseau;
 
 // Fonctions du vaisseau
@@ -25,8 +24,9 @@ void initVaisseau(Vaisseau *v, int idLutin, int xMax, int yMax);
 void deplacerVaisseau(Vaisseau *v, char touche, int xMax);
 void afficherVaisseau(Vaisseau v);
 void actualiserRecharge(Vaisseau *v);
+void afficherVies(Vaisseau v, int x, int y); 
 
-// Fonctions des missiles (mises à jour pour la liste chaînée)
+// Fonctions des missiles 
 void lancerMissileRafale(Missile **liste, Vaisseau *v);
 void actualiserMissiles(Missile **liste);
 

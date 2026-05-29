@@ -1,10 +1,18 @@
 #include <stdlib.h>
 
 int trool() {
-    // Sous Linux
-    system("xdg-open https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1");
-    // Sous Mac (décommentez la ligne ci-dessous si vous êtes sur Mac)
-    // system("open https://www.youtube.com/watch?v=xvFZjo5PgG0");
+    // Si on est sous Windows
+    #ifdef _WIN32
+        system("start chrome https://www.youtube.com/watch?v=Aq5WXmQQooo");
     
+    // Si on est sous Linux
+    #elif __linux__
+        system("google-chrome https://www.youtube.com/watch?v=Aq5WXmQQooo &");
+        
+    // Si on est sous Mac
+    #elif __APPLE__
+        system("open -a \"Google Chrome\" https://www.youtube.com/watch?v=Aq5WXmQQooo &");
+    #endif
     return 0;
 }
+

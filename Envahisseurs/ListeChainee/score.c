@@ -2,8 +2,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// Inclusion de ta bibliothèque graphique
 #include "../Graphique-2.0/libgraph.h" 
+
+#define TAILLE_BUFFER_SCORE 50  // Taille suffisante pour stocker "SCORE: XXXXX"
 
 // Variables statiques pour garder en mémoire le lutin du score d'une image à l'autre
 static int idLutinScore = -1;
@@ -24,16 +25,16 @@ void ajouterPoints(int *score, int points) {
 }
 
 void afficherScore(int score, int x, int y) {
-    char texte[50];
+    char texte[TAILLE_BUFFER_SCORE]; 
     
-    // 1. Si le lutin n'existe pas encore (premier affichage), on le crée en BLANC
+    // 1. Si le lutin n'existe pas encore (premier affichage), on le crée 
     if (idLutinScore == -1) {
         sprintf(texte, "SCORE: %d", score);
-        // COULEUR_BLANC vaut 0, ton texte sera enfin visible !
+      
         idLutinScore = lutinTexte(texte, COULEUR_BLANC); 
         ancienScore = score;
     }
-    // 2. Si le score a changé, on met à jour le texte en restant en BLANC
+    // 2. Si le score a changé, on met à jour le texte 
     else if (score != ancienScore) {
         sprintf(texte, "SCORE: %d", score);
         changerLutinTexte(texte, COULEUR_BLANC, idLutinScore);

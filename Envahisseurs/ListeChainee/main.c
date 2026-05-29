@@ -10,23 +10,48 @@
 #include "trool.h"
 #include "god.h"
 #include "score.h"
-#define NB_MONSTRES 30
-#define NB_BOUCLIERS 4 
+
+// ========================
+// CONSTANTES GLOBALES 
+// ==============================
+#define LARGEUR_ECRAN       800
+#define HAUTEUR_ECRAN       600
+
+#define NB_MONSTRES         30
+#define MONSTRES_PAR_LIGNE  10
+#define PROBA_TIR_MONSTRE   15  // Plus le nombre est grand, moins ils tirent vite
+
+#define NB_BOUCLIERS        4 
+#define HAUTEUR_BOUCLIERS   500
+#define VIE_MAX_BOUCLIERS   3
+
+#define DELAI_FRAME         35  // Gère la vitesse du jeu (ms)
+
+// Positions de l'interface graphique (HUD)
+#define SCORE_X             10
+#define SCORE_Y             10
+#define VIES_X              650
+#define VIES_Y              10
+
+// =========================================================================
+// PROGRAMME PRINCIPAL
+// =========================================================================
 int main(void) {
 
     srand(time(NULL));
 
     // Initialisation de la fenêtre
-    if (!creerSurface(800, 600, "Space Invaders Polytech_Lille")) {
+    if (!creerSurface(LARGEUR_ECRAN, HAUTEUR_ECRAN, "Space Invaders Polytech_Lille")) {
         return 1;
     }
-    //Initialisation score
+    
+    // Initialisation du score
     int monScore;
     initialiserScore(&monScore);
     
-    // =========================
+    // =========================================
     // CHARGEMENT DES LUTINS
-    // =========================
+    // =========================================
     int lutin1_a = chargerLutin("../Lutins/invader_monstre1_1.bmp", -1);
     int lutin1_b = chargerLutin("../Lutins/invader_monstre1_2.bmp", -1);
 
@@ -43,47 +68,49 @@ int main(void) {
     int lutinVaisseau = chargerLutin("../Lutins/invader_canon.bmp", -1);
     int lutinMissile = chargerLutin("../Lutins/invader_bombe.bmp", -1); 
     
-    // Initialisation interne 
+    // Initialisation interne du module monstre
     initLutins(lutin1_a, lutin1_b, lutin2_a, lutin2_b, lutin3_a, lutin3_b, lutinovni);
 
-    // =========================
+    // =========================================
     // INITIALISATION ENTITÉS
-    // =========================
+    // =========================================
     
     // 1. Les Monstres
     Entite monstres[NB_MONSTRES];
     for (int i = 0; i < NB_MONSTRES; i++) {
-        monstres[i].ligne = i / 10;   // 0, 1 ou 2
-        monstres[i].colonne = i % 10; // 0 à 9
+        monstres[i].ligne = i / MONSTRES_PAR_LIGNE;   
+        monstres[i].colonne = i % MONSTRES_PAR_LIGNE; 
         monstres[i].frame = 0;
-	monstres[i].actif = 1;
+        monstres[i].actif = 1;
         // On nomme le lutin "1", "2" ou "3" selon la ligne
         snprintf(monstres[i].lut, sizeof(monstres[i].lut), "%d", (unsigned char)(monstres[i].ligne + 1));
     }
 
     // 2. Les Bombes
- Bombe *listeBombes = NULL; 
+    Bombe *listeBombes = NULL; 
 
     // 3. Les Boucliers
     Bouclier boucliers[NB_BOUCLIERS] = {
-      {100, 500, 3},
-      {300, 500, 3},
-      {500, 500, 3},
-      {700, 500, 3}
+      {100, HAUTEUR_BOUCLIERS, VIE_MAX_BOUCLIERS},
+      {300, HAUTEUR_BOUCLIERS, VIE_MAX_BOUCLIERS},
+      {500, HAUTEUR_BOUCLIERS, VIE_MAX_BOUCLIERS},
+      {700, HAUTEUR_BOUCLIERS, VIE_MAX_BOUCLIERS}
     };
-    // 4. Création et initialisation du vaisseau et de son chargeur
-    Vaisseau joueur;
-    initVaisseau(&joueur, lutinVaisseau, 800, 600);
     
-    // Tableau pour gérer la rafale
-   Missile *listeMissiles = NULL; 
+    // 4. Création et initialisation du vaisseau
+    Vaisseau joueur;
+    initVaisseau(&joueur, lutinVaisseau, LARGEUR_ECRAN, HAUTEUR_ECRAN);
+    
+    // Liste chaînée pour gérer les tirs du joueur
+    Missile *listeMissiles = NULL; 
 
-    // =========================
+    // =========================================
     // BOUCLE DE JEU
-    // =========================
+    // =========================================
     evenement evt;
     char touche;
     int running = 1;
+    
     while (running) {
         effacerSurface();
 
@@ -92,8 +119,8 @@ int main(void) {
         // Déplacement latéral des monstres
         deplacerMonstres(monstres, NB_MONSTRES);
 
-        // Tir aléatoire des monstres
-        if (rand() % 15 == 0) {
+        // Tir aléatoire des monstres basé sur la constante de cadence
+        if (rand() % PROBA_TIR_MONSTRE == 0) {
            lancerBombe(&listeBombes, monstres, NB_MONSTRES); 
         }
 
@@ -106,52 +133,51 @@ int main(void) {
         // Refroidissement du canon du vaisseau
         actualiserRecharge(&joueur);
 
-	// Gestion collisions montres
+        // Gestion collisions monstres
+        gererCollisions(&listeMissiles, monstres, NB_MONSTRES, &monScore);
 
-	gererCollisions(&listeMissiles, monstres,NB_MONSTRES, &monScore);
-
-
-	// Gestion collisions vaisseau
-      
-        
-	if (gererCollisionsVaisseau(&listeBombes, &joueur)) {
-	  if (god_mode_actif) {
-	    // Le missile nous touche mais on ne meurt pas !
-	    printf("[GOD MODE] Ouf ! Une bombe vous a traverse sans faire de degats.\n");
-	  } else {
-	    // Comportement normal : mort instantanée
-	    printf("GAME OVER\n");
-	    running = 0; 
-	  }
+        // Gestion collisions vaisseau
+        if (gererCollisionsVaisseau(&listeBombes, &joueur)) {
+            if (god_mode_actif) {
+                printf("[GOD MODE] Ouf ! Une bombe vous a traverse sans faire de degats.\n");
+            } else {
+                joueur.vies--; 
+                printf("Aïe ! Vies restantes : %d\n", joueur.vies);
+                
+                if (joueur.vies <= 0) { 
+                    printf("GAME OVER\n");
+                    running = 0; 
+                }
+            }
         }
-	// Gestion collisions boucliers
-        gererCollisionsBoucliers(&listeMissiles, &listeBombes, boucliers, NB_BOUCLIERS);
 
+        // Gestion collisions boucliers
+        gererCollisionsBoucliers(&listeMissiles, &listeBombes, boucliers, NB_BOUCLIERS);
 
         // --- ÉTAPE 2 : AFFICHAGE ---
 
-        // Dessin des monstres}
+        // Dessin des monstres actifs
         for (int i = 0; i < NB_MONSTRES; i++) {
-	    if (monstres[i].actif) {
-		afficherEntite(monstres[i]);
-	      }
-	    }
-	 
+            if (monstres[i].actif) {
+                afficherEntite(monstres[i]);
+            }
+        }
+     
         // Dessin des missiles du joueur 
-       Missile *m = listeMissiles;
-while (m != NULL) {
-    afficherLutin(lutinMissile, m->x, m->y); // 
-    m = m->suivant; // On passe au missile suivant
-}
-
-        // Dessin des bombes
-       Bombe *b = listeBombes;
-        while (b != NULL) {
-            afficherLutin(lutinBombe, b->x, b->y);
-            b = b->suivant; // On passe à la suivante
+        Missile *m = listeMissiles;
+        while (m != NULL) {
+            afficherLutin(lutinMissile, m->x, m->y); 
+            m = m->suivant; 
         }
 
-        // Dessin des boucliers
+        // Dessin des bombes des monstres
+        Bombe *b = listeBombes;
+        while (b != NULL) {
+            afficherLutin(lutinBombe, b->x, b->y);
+            b = b->suivant; 
+        }
+
+        // Dessin des boucliers encore en vie
         if (lutinBouclier >= 0) {
             for (int i = 0; i < NB_BOUCLIERS; i++) {
                 if (boucliers[i].vie > 0) {
@@ -163,11 +189,13 @@ while (m != NULL) {
         // Dessin du vaisseau du joueur
         afficherVaisseau(joueur);
 
-	// Affiche le score en haut à gauche à la position X=10, Y=10
-	afficherScore(monScore, 10, 10); 
-        // On rafraîchit l'écran UNE SEULE fois une fois tout dessiné
+        // Affichage des éléments du HUD (Score et Vies)
+        afficherScore(monScore, SCORE_X, SCORE_Y);
+        afficherVies(joueur, VIES_X, VIES_Y);
+        
+        // Rafraîchissement de l'écran et timing de la boucle
         majSurface();
-        pauseIHM(35);
+        pauseIHM(DELAI_FRAME);
 
         // --- ÉTAPE 3 : ÉVÉNEMENTS ---
         lireEvenement(&evt, &touche);
@@ -177,9 +205,9 @@ while (m != NULL) {
         } 
         else if (evt == touchePresse) {
             printf("Touche pressee : %c (Code ASCII: %d)\n", touche, touche);
-            deplacerVaisseau(&joueur, touche, 800);
+            deplacerVaisseau(&joueur, touche, LARGEUR_ECRAN);
             
-            // Gestion du tir en rafale (Espace ou code 0)
+            // Gestion du tir (Espace ou code 0)
             if (touche == 0 || touche == ' ') {
                 lancerMissileRafale(&listeMissiles, &joueur);
             }
@@ -187,19 +215,19 @@ while (m != NULL) {
             if (touche == 'q' || touche == 'Q') {
                 running = 0;
             }
-	    if (touche == 't' || touche == 'T') {
+            if (touche == 't' || touche == 'T') {
                 trool();
             }
-	    // Activation / Désactivation du God Mode
+            // Activation / Désactivation du God Mode
             if (touche == 'y' || touche == 'Y') {
                 alternerGodMode();
             }
         }
     }
 
-    // =========================
+    // =========================================
     // NETTOYAGE FINAL
-    // =========================
+    // =========================================
     Bombe *courant = listeBombes;
     while (courant != NULL) {
         Bombe *aSupprimer = courant;
@@ -208,7 +236,6 @@ while (m != NULL) {
     }
     listeBombes = NULL;            
 
-    
     nettoyerLutins(); 
     fermerSurface(); 
     

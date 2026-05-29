@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+
 #define LARGEUR_MONSTRE  40
 #define HAUTEUR_MONSTRE  40
 #define LARGEUR_MISSILE  6
@@ -14,13 +15,14 @@
 #define LARGEUR_BOUCLIER 40
 #define HAUTEUR_BOUCLIER 40 
 
+#define POINTS_PAR_MONSTRE 10 
 static int verifierBoiteCollision(int x1, int y1, int w1, int h1, int x2, int y2, int w2, int h2) {
     return (x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2);
 }
 
-// =========================================================================
-// 1. MISSILES JOUEUR VS MONSTRES
-// =========================================================================
+
+// 1. JOUEUR VS MONSTRES
+
 void gererCollisions(Missile **listeMissiles, Entite monstres[], int nbMonstres, int *score) {
     Missile *courant = *listeMissiles;
     Missile *precedent = NULL;
@@ -34,7 +36,7 @@ void gererCollisions(Missile **listeMissiles, Entite monstres[], int nbMonstres,
                                            monstres[i].ligne * HAUTEUR_MONSTRE, 
                                            LARGEUR_MONSTRE, HAUTEUR_MONSTRE)) {
                     monstres[i].actif = 0;
-                    ajouterPoints(score, 10);
+                    ajouterPoints(score, POINTS_PAR_MONSTRE); // 👈 MODIFICATION
                     collision = 1;
                     break;
                 }
@@ -55,9 +57,9 @@ void gererCollisions(Missile **listeMissiles, Entite monstres[], int nbMonstres,
     }
 }
 
-// =========================================================================
+
 // 2. MISSILES ET BOMBES VS BOUCLIERS
-// =========================================================================
+
 void gererCollisionsBoucliers(Missile **listeMissiles, Bombe **listeBombes, Bouclier boucliers[], int nbBoucliers) {
     
     // --- GESTION DES MISSILES ---
@@ -111,9 +113,9 @@ void gererCollisionsBoucliers(Missile **listeMissiles, Bombe **listeBombes, Bouc
     }
 }
 
-// =========================================================================
-// 3. BOMBES VS JOUEUR
-// =========================================================================
+
+// BOMBES VS JOUEUR
+
 int gererCollisionsVaisseau(Bombe **listeBombes, Vaisseau *joueur) {
     Bombe *courant = *listeBombes;
     Bombe *precedent = NULL;

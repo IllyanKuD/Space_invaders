@@ -1,0 +1,29 @@
+#include "libgraph.h"
+
+int main() {
+    if (!creerSurface(800, 600, "Mon Super Jeu")) return 1;
+
+    int monLutin = chargerLutin("../Lutins/invader_monstre1_1.bmp", 2); // Charge en rouge
+    int texteID = lutinTexte("Score: 0", 0);       // Texte blanc
+
+    bool running = true;
+    evenement evt;
+    char touche;
+
+    while (running) {
+        effacerSurface();
+        
+        lireEvenement(&evt, &touche);
+        if (evt == quitter) running = false;
+
+        afficherLutin(monLutin, 100, 100);
+        afficherLutin(texteID, 10, 10);
+        
+        majSurface();
+        pauseIHM(16); // ~60 FPS
+    }
+
+    nettoyerLutins();
+    fermerSurface();
+    return 0;
+}

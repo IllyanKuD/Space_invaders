@@ -1,26 +1,49 @@
 #include "vaisseau.h"
 #include "../Graphique-2.0/libgraph.h"
 #include <stdlib.h>
-// ==========================================
+#include <stdio.h> 
+#define VITESSE_VAISSEAU        15
+#define CADENCE_TIR_INITIALE    5   // Plus le chiffre est bas, plus ça tire vite
+#define VIES_INITIALES          3
+
+#define LARGEUR_VAISSEAU        40  // Largeur du sprite en pixels
+#define DISTANCE_BAS_ECRAN      60  // Positionnement vertical du vaisseau
+
+#define TAILLE_BUFFER_VIES      20  // Taille du buffer pour "VIES: X"
+
+#define DECALAGE_MISSILE_X      14  // Ajustement pour centrer le missile sur le canon
+#define DECALAGE_MISSILE_Y      10  // Ajustement pour créer le missile juste au-dessus du vaisseau
+#define VITESSE_MISSILE         12  // Vitesse de montée du missile
+#define BORD_SUPERIEUR_ECRAN    0   // Limite haute pour détruire le missile
+
+static int idLutinVies = -1;
+static int anciennesVies = -1;
+
 //          FONCTIONS DU VAISSEAU
-// ==========================================
+
 
 void initVaisseau(Vaisseau *v, int idLutin, int xMax, int yMax) {
     v->idLutin = idLutin;
-    v->vitesse = 15;                     
-    v->x = xMax / 2 - 20;                
-    v->y = yMax - 60;                    
+    v->vitesse = VITESSE_VAISSEAU;                   
+    v->x = (xMax / 2) - (LARGEUR_VAISSEAU / 2); // Centrage dynamique parfait              
+    v->y = yMax - DISTANCE_BAS_ECRAN;                  
+     
+    v->cadence = CADENCE_TIR_INITIALE;    
+    v->recharge = 0;   
     
-    // Réglage de la cadence de tir en rafale (plus le chiffre est bas, plus ça tire vite)
-    v->cadence = 10;     
-    v->recharge = 0;    
+    v->vies = VIES_INITIALES;    
+    
+    // Sécurité : On réinitialise les statiques si on relance une partie
+    idLutinVies = -1;
+    anciennesVies = -1;
 }
 
 void deplacerVaisseau(Vaisseau *v, char touche, int xMax) {
     if ((touche == 'g' || touche == 'G') && v->x > 0) {
         v->x -= v->vitesse;
     }
-    if ((touche == 'd' || touche == 'D') && v->x < xMax - 40) {
+    // Empêche le vaisseau de dépasser le bord droit de l'écran
+    if ((touche == 'd' || touche == 'D') && v->x < xMax - LARGEUR_VAISSEAU) {
         v->x += v->vitesse;
     }
 }
@@ -36,9 +59,30 @@ void actualiserRecharge(Vaisseau *v) {
     }
 }
 
-// ==========================================
+// Fonction pour gérer l'affichage de tes vies
+void afficherVies(Vaisseau v, int x, int y) {
+    char texte[TAILLE_BUFFER_VIES];
+    
+    // 1. Si le lutin de texte n'existe pas encore, on le génère en BLANC
+    if (idLutinVies == -1) {
+        sprintf(texte, "VIES: %d", v.vies);
+        idLutinVies = lutinTexte(texte, COULEUR_BLANC);
+        anciennesVies = v.vies;
+    }
+    // 2. Si le joueur a été touché, on met à jour le texte
+    else if (v.vies != anciennesVies) {
+        sprintf(texte, "VIES: %d", v.vies);
+        changerLutinTexte(texte, COULEUR_BLANC, idLutinVies);
+        anciennesVies = v.vies;
+    }
+    
+    // 3. On plaque le lutin à l'écran aux coordonnées transmises
+    afficherLutin(idLutinVies, x, y);
+}
+
+
 //          FONCTIONS DES MISSILES
-// ==========================================
+
 
 void lancerMissileRafale(Missile **liste, Vaisseau *v) {
     // 1. On vérifie si le vaisseau a le droit de tirer (compteur de recharge à 0)
@@ -50,9 +94,9 @@ void lancerMissileRafale(Missile **liste, Vaisseau *v) {
     Missile *nouveau = malloc(sizeof(Missile));
     if (nouveau == NULL) return; // Sécurité mémoire
 
-    // Coordonnées de départ (centré par rapport au vaisseau, à ajuster selon ton BMP)
-    nouveau->x = v->x + 14; 
-    nouveau->y = v->y - 10;
+    // Coordonnées de départ basées sur les constantes de décalage
+    nouveau->x = v->x + DECALAGE_MISSILE_X; 
+    nouveau->y = v->y - DECALAGE_MISSILE_Y;
     
     // 3. Insertion en tête de la liste chaînée
     nouveau->suivant = *liste;
@@ -67,12 +111,12 @@ void actualiserMissiles(Missile **liste) {
     Missile *precedent = NULL;
 
     while (courant != NULL) {
-        courant->y -= 12; // Le missile monte vers le haut de l'écran
+        courant->y -= VITESSE_MISSILE; // Le missile monte selon la constante de vitesse
 
-        // Si le missile sort de l'écran (y < 0)
-        if (courant->y < 0) {
+        // Si le missile sort de l'écran par le haut
+        if (courant->y < BORD_SUPERIEUR_ECRAN) {
             Missile *aSupprimer = courant;
-            
+             
             if (precedent == NULL) {
                 // On supprime la tête de liste
                 *liste = courant->suivant;
@@ -82,7 +126,7 @@ void actualiserMissiles(Missile **liste) {
                 precedent->suivant = courant->suivant;
                 courant = courant->suivant;
             }
-            
+             
             free(aSupprimer); // Libération de la mémoire !
         } else {
             // On avance normalement dans la liste

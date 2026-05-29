@@ -2,7 +2,7 @@
 # COMPILATEUR
 # =========================
 CC      = gcc
-CFLAGS  = -Wall -Wextra -g
+CFLAGS  = -Wall -Wextra
 
 # =========================
 # DOSSIERS
@@ -13,9 +13,7 @@ GRAPH_DIR = ../Graphique-2.0
 # SOURCES
 # =========================
 SRCS = main.c \
-       plateau.c \
        monstre.c \
-       generation_monstre.c \
        bombe.c \
        vaisseau.c \
        collisions.c \
@@ -32,7 +30,7 @@ OBJS = $(SRCS:.c=.o)
 # =========================
 # EXECUTABLE
 # =========================
-NAME = monstre
+NAME = SpaceInvaders_kuderski
 
 # =========================
 # LIBS
@@ -40,9 +38,18 @@ NAME = monstre
 LIBS = -lSDL2 -lSDL2_ttf
 
 # =========================
-# REGLE PRINCIPALE
+# REGLES PRINCIPALES & OPTIONS
 # =========================
-all: $(NAME)
+
+all: release
+
+# Cible Debug : ajoute -g pour gdb
+debug: CFLAGS += -g
+debug: $(NAME)
+
+# Cible Release : 
+release: CFLAGS += -O3
+release: $(NAME)
 
 $(NAME): $(OBJS)
 	$(CC) $(CFLAGS) $(OBJS) -o $(NAME) $(LIBS)
@@ -58,6 +65,8 @@ $(NAME): $(OBJS)
 # =========================
 clean:
 	rm -f $(OBJS)
+	rm -f *~
+	rm -f .\#* \#*#
 
 fclean: clean
 	rm -f $(NAME)
@@ -67,4 +76,5 @@ re: fclean all
 # =========================
 # PHONY
 # =========================
-.PHONY: all clean fclean re
+
+.PHONY: all clean fclean re debug release
