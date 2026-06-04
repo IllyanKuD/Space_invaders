@@ -36,7 +36,7 @@ void gererCollisions(Missile **listeMissiles, Entite monstres[], int nbMonstres,
                                            monstres[i].ligne * HAUTEUR_MONSTRE, 
                                            LARGEUR_MONSTRE, HAUTEUR_MONSTRE)) {
                     monstres[i].actif = 0;
-                    ajouterPoints(score, POINTS_PAR_MONSTRE); // 👈 MODIFICATION
+                    ajouterPoints(score, POINTS_PAR_MONSTRE);
                     collision = 1;
                     break;
                 }

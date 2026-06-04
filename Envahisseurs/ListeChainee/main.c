@@ -10,7 +10,7 @@
 #include "trool.h"
 #include "god.h"
 #include "score.h"
-
+#include "message_fin.h"
 // ========================
 // CONSTANTES GLOBALES 
 // ==============================
@@ -66,7 +66,7 @@ int main(void) {
     int lutinBombe = chargerLutin("../Lutins/invader_bombe.bmp", -1);
     
     int lutinVaisseau = chargerLutin("../Lutins/invader_canon.bmp", -1);
-    int lutinMissile = chargerLutin("../Lutins/invader_bombe.bmp", -1); 
+    int lutinMissile = chargerLutin("../Lutins/invader_missile.bmp", -1); 
     
     // Initialisation interne du module monstre
     initLutins(lutin1_a, lutin1_b, lutin2_a, lutin2_b, lutin3_a, lutin3_b, lutinovni);
@@ -144,8 +144,8 @@ int main(void) {
                 joueur.vies--; 
                 printf("Aïe ! Vies restantes : %d\n", joueur.vies);
                 
-                if (joueur.vies <= 0) { 
-                    printf("GAME OVER\n");
+                if (joueur.vies <= 0) { ;
+		    afficherMessageFin(FIN_DEFAITE_VIES, monScore);
                     running = 0; 
                 }
             }
@@ -153,7 +153,18 @@ int main(void) {
 
         // Gestion collisions boucliers
         gererCollisionsBoucliers(&listeMissiles, &listeBombes, boucliers, NB_BOUCLIERS);
+	//  Les monstres arrivent en bas
+        if (running && verifierInvasion(monstres, NB_MONSTRES)) {
+            afficherMessageFin(FIN_DEFAITE_INVASION, monScore);
+            running = 0;
+        }
 
+        //   les monstres sont tués
+        if (running && verifierVictoire(monstres, NB_MONSTRES)) {
+            afficherMessageFin(FIN_VICTOIRE, monScore);
+            running = 0;
+        }
+	
         // --- ÉTAPE 2 : AFFICHAGE ---
 
         // Dessin des monstres actifs
@@ -204,7 +215,7 @@ int main(void) {
             running = 0;
         } 
         else if (evt == touchePresse) {
-            printf("Touche pressee : %c (Code ASCII: %d)\n", touche, touche);
+	  //printf("Touche pressee : %c (Code ASCII: %d)\n", touche, touche);
             deplacerVaisseau(&joueur, touche, LARGEUR_ECRAN);
             
             // Gestion du tir (Espace ou code 0)

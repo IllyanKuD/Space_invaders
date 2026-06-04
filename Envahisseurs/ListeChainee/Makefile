@@ -20,6 +20,7 @@ SRCS = main.c \
        trool.c \
        god.c \
        score.c \
+       message_fin.c \
        $(GRAPH_DIR)/libgraph.c
 
 # =========================

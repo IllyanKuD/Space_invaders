@@ -72,8 +72,28 @@ void afficherEntite(Entite e) {
         idFinal = lovni;
     }
 
-    // Affichage : on convertit les coordonnées de la grille logique en pixels écran
+   
     if (idFinal != -1) {
         afficherLutin(idFinal, e.colonne * TAILLE_CASE_GRILLE, e.ligne * TAILLE_CASE_GRILLE);
     }
+}
+int verifierVictoire(Entite monstres[], int nbMonstres) {
+    for (int i = 0; i < nbMonstres; i++) {
+        if (monstres[i].actif) {
+            return 0; // Au moins un monstre est encore en vie
+        }
+    }
+    return 1;
+}
+
+int verifierInvasion(Entite monstres[], int nbMonstres) {
+   
+    #define LIGNE_LIMITE_INVASION 12 
+
+    for (int i = 0; i < nbMonstres; i++) {
+        if (monstres[i].actif && monstres[i].ligne >= LIGNE_LIMITE_INVASION) {
+            return 1; // Un monstre actif a franchi !
+        }
+    }
+    return 0; 
 }

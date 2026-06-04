@@ -13,4 +13,7 @@ typedef struct Entite {
 void initLutins(int m1a, int m1b, int m2a, int m2b, int m3a, int m3b, int ovni);
 void afficherEntite(Entite e);
 void deplacerMonstres(Entite *monstres, int nb);
+int verifierVictoire(Entite monstres[], int nbMonstres);
+int verifierInvasion(Entite monstres[], int nbMonstres);
+
 #endif
